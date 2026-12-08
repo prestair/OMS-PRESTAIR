@@ -1344,6 +1344,19 @@ function Dashboard() {
   const handleOrderSaved = () => { setShowOrderForm(false); setEditingOrder(null); setEditingDeleted(false); setDailyEditFields(null); lastOrdersSignal.current = null; fetchOrders(); fetchDeletedOrders() }
   const handlePaymentSaved = () => { setShowPaymentForm(null); fetchOrders(); fetchDeletedOrders() }
 
+  const getDailyBaseData = () => {
+    // Returns full data for the current dailyFilter without applying dailyFilterValue button filter.
+    // Used to populate header filter dropdowns so all values are always visible.
+    if (dailyFilter === 'salesPersonWise') return []
+    let base = orders
+    if (dailyFilter === 'siteVideo' || dailyFilter === 'review' || dailyFilter === 'photography') {
+      const activeOrderNos = new Set(orders.map(o => o.orderNo))
+      const completedOnly = deletedOrders.filter(o => !activeOrderNos.has(o.orderNo))
+      base = [...orders, ...completedOnly]
+    }
+    return base
+  }
+
   const getDailyFilteredData = () => {
     if (dailyFilter === 'salesPersonWise') return []
     // For review/photography/siteVideo, include both active and completed orders.
@@ -3148,13 +3161,13 @@ function Dashboard() {
                   <th style={{...styles.th, width:'25px', minWidth:'25px'}}>#</th>
                   <th style={{...styles.th, width:'58px', minWidth:'58px'}}>Date</th>
                   <th style={{...styles.th, width:'38px', minWidth:'38px'}}>PO No</th>
-                  <th style={{...styles.th, minWidth:'150px'}}><DailyColFilterHeader label="Client" fieldKey="client" allData={getDailyFilteredData()} activeFilter={dailyClientFilter} setActiveFilter={setDailyClientFilter} searchVal={dailyClientSearch} setSearchVal={setDailyClientSearch} /></th>
-                  <th style={{...styles.th, width:'85px', minWidth:'85px'}}><DailyColFilterHeader label="Order No" fieldKey="orderNo" allData={getDailyFilteredData()} activeFilter={dailyOrderNoFilter} setActiveFilter={setDailyOrderNoFilter} searchVal={dailyOrderNoSearch} setSearchVal={setDailyOrderNoSearch} /></th>
+                  <th style={{...styles.th, minWidth:'150px'}}><DailyColFilterHeader label="Client" fieldKey="client" allData={getDailyBaseData()} activeFilter={dailyClientFilter} setActiveFilter={setDailyClientFilter} searchVal={dailyClientSearch} setSearchVal={setDailyClientSearch} /></th>
+                  <th style={{...styles.th, width:'85px', minWidth:'85px'}}><DailyColFilterHeader label="Order No" fieldKey="orderNo" allData={getDailyBaseData()} activeFilter={dailyOrderNoFilter} setActiveFilter={setDailyOrderNoFilter} searchVal={dailyOrderNoSearch} setSearchVal={setDailyOrderNoSearch} /></th>
                   <th style={{...styles.th, width:'90px', minWidth:'90px'}}>GST</th>
                   <th style={{...styles.th, width:'50px', minWidth:'50px'}}>Follow Up</th>
                   {dailyFilter && <th style={{...styles.th, ...(dailyFilter === 'photography' || dailyFilter === 'siteVideo' || dailyFilter === 'review' ? {width:'70px', minWidth:'70px'} : {})}}>
                     {(dailyFilter === 'photography' || dailyFilter === 'siteVideo' || dailyFilter === 'review')
-                      ? <DailyColFilterHeader label={ALL_COLUMNS.find(c => c.key === dailyFilter)?.label} fieldKey={dailyFilter} allData={getDailyFilteredData()} activeFilter={dailyMainColFilter} setActiveFilter={setDailyMainColFilter} searchVal={dailyMainColSearch} setSearchVal={setDailyMainColSearch} />
+                      ? <DailyColFilterHeader label={ALL_COLUMNS.find(c => c.key === dailyFilter)?.label} fieldKey={dailyFilter} allData={getDailyBaseData()} activeFilter={dailyMainColFilter} setActiveFilter={setDailyMainColFilter} searchVal={dailyMainColSearch} setSearchVal={setDailyMainColSearch} />
                       : ALL_COLUMNS.find(c => c.key === dailyFilter)?.label}
                   </th>}
                   {dailyFilter === 'siteVerification' && <th style={styles.th}>Site Verification Remarks</th>}
