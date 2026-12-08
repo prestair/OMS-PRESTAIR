@@ -1389,7 +1389,7 @@ function Dashboard() {
       filtered = filtered.filter(o => {
         const val = String(o[dailyFilter] || '').trim().replace(/\s+/g, ' ')
         if (dailyFilterValue.includes('__blank__') && val === '') return true
-        return dailyFilterValue.some(fv => fv.trim().replace(/\s+/g, ' ') === val)
+        return dailyFilterValue.some(fv => fv.trim().replace(/\s+/g, ' ').toUpperCase() === val.toUpperCase())
       })
     }
     if (dailyFilter === 'sectionDrawing' && dailyLopFilter.length > 0) {
@@ -3018,7 +3018,7 @@ function Dashboard() {
                 <button onClick={() => dailyFilterValue.includes('__blank__') ? setDailyFilterValue(dailyFilterValue.filter(v => v !== '__blank__')) : setDailyFilterValue([...dailyFilterValue, '__blank__'])} style={dailyFilterValue.includes('__blank__') ? styles.dailyValActive : styles.dailyVal}>(Blank)</button>
                 {(() => {
                   const sourceData = (dailyFilter === 'siteVideo' || dailyFilter === 'review' || dailyFilter === 'photography') ? [...orders, ...deletedOrders] : orders
-                  const values = [...new Set(sourceData.map(o => String(o[dailyFilter] || '').trim()).filter(v => v))]
+                  const values = [...new Set(sourceData.map(o => String(o[dailyFilter] || '').trim().toUpperCase()).filter(v => v && v !== '-' && v.length > 0))]
                   return values.sort().map(v => (
                     <button key={v} onClick={() => dailyFilterValue.includes(v) ? setDailyFilterValue(dailyFilterValue.filter(x => x !== v)) : setDailyFilterValue([...dailyFilterValue, v])} style={dailyFilterValue.includes(v) ? styles.dailyValActive : styles.dailyVal}>{v}</button>
                   ))
@@ -3186,9 +3186,11 @@ function Dashboard() {
                     displayData = displayData.filter(o => dailyOrderNoFilter.includes(o.orderNo || ''))
                   }
                   const deletedIds = new Set(deletedOrders.map(d => d.id))
+                  const activeOrderNos = new Set(orders.map(o => o.orderNo))
                   const colorableFilters = dailyFilter === 'photography' || dailyFilter === 'siteVideo' || dailyFilter === 'review'
                   return displayData.map((o, idx) => {
-                    const isFromDeleted = colorableFilters && deletedIds.has(o.id)
+                    // Only shade red if it's from deletedOrders AND not present in active orders (no duplicate)
+                    const isFromDeleted = colorableFilters && deletedIds.has(o.id) && !activeOrderNos.has(o.orderNo)
                     const rowStyle = isFromDeleted ? { background: '#ffcccc', color: '#000000' } : (idx % 2 === 0 ? styles.trEven : styles.trOdd)
                     return (
                     <tr key={o.id} style={rowStyle}>
