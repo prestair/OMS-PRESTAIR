@@ -1350,14 +1350,11 @@ function Dashboard() {
     // legacy data inconsistency — completed copy wins because it holds the latest state.
     let filtered = (dailyFilter === 'siteVideo' || dailyFilter === 'review' || dailyFilter === 'photography') ? [...orders, ...deletedOrders] : orders
     if (dailyFilter === 'siteVideo' || dailyFilter === 'review' || dailyFilter === 'photography') {
-      // Safety-net dedup: if an orderNo somehow appears in both tables, keep the completed
-      // (deletedOrders) copy which is the authoritative final state.
-      const deletedOrderNos = new Set(deletedOrders.map(o => o.orderNo))
+      // Dedup: if same orderNo exists in both tables, keep active copy (it is the current state).
+      // Active orders are added first in the spread, so we just skip any duplicate orderNo seen after first.
       const seenOrderNos = new Set()
       filtered = filtered.filter(o => {
         const key = o.orderNo || o.id
-        // Skip active-side duplicate when a completed copy exists for the same orderNo
-        if (deletedOrderNos.has(o.orderNo) && !deletedOrders.includes(o)) return false
         if (seenOrderNos.has(key)) return false
         seenOrderNos.add(key)
         return true
