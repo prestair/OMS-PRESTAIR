@@ -1350,7 +1350,11 @@ function Dashboard() {
     // legacy data inconsistency — completed copy wins because it holds the latest state.
     let filtered = orders
     if (dailyFilter === 'siteVideo' || dailyFilter === 'review' || dailyFilter === 'photography') {
-      // Only active orders — completed orders are not relevant for daily photography/siteVideo/review tracking.
+      // Include completed orders too — photography/siteVideo/review may be updated after order completion.
+      // But exclude any completed order whose orderNo already exists in active (avoid duplicates).
+      const activeOrderNos = new Set(orders.map(o => o.orderNo))
+      const completedOnly = deletedOrders.filter(o => !activeOrderNos.has(o.orderNo))
+      filtered = [...orders, ...completedOnly]
     }
     if (dailyFilter === 'percentReceived') {
       if (dailyPercentMax !== '') {
@@ -3006,7 +3010,8 @@ function Dashboard() {
                 <button onClick={() => setDailyFilterValue([])} style={dailyFilterValue.length === 0 ? styles.dailyValActive : styles.dailyVal}>All</button>
                 <button onClick={() => dailyFilterValue.includes('__blank__') ? setDailyFilterValue(dailyFilterValue.filter(v => v !== '__blank__')) : setDailyFilterValue([...dailyFilterValue, '__blank__'])} style={dailyFilterValue.includes('__blank__') ? styles.dailyValActive : styles.dailyVal}>(Blank)</button>
                 {(() => {
-                  const sourceData = orders
+                  const _activeOrderNos = new Set(orders.map(o => o.orderNo))
+                  const sourceData = (dailyFilter === 'siteVideo' || dailyFilter === 'review' || dailyFilter === 'photography') ? [...orders, ...deletedOrders.filter(o => !_activeOrderNos.has(o.orderNo))] : orders
                   const values = [...new Set(sourceData.map(o => String(o[dailyFilter] || '').trim().toUpperCase()).filter(v => v && v !== '-' && v.length > 0))]
                   return values.sort().map(v => (
                     <button key={v} onClick={() => dailyFilterValue.includes(v) ? setDailyFilterValue(dailyFilterValue.filter(x => x !== v)) : setDailyFilterValue([...dailyFilterValue, v])} style={dailyFilterValue.includes(v) ? styles.dailyValActive : styles.dailyVal}>{v}</button>
@@ -3178,7 +3183,9 @@ function Dashboard() {
                   const activeOrderNos = new Set(orders.map(o => o.orderNo))
                   const colorableFilters = dailyFilter === 'photography' || dailyFilter === 'siteVideo' || dailyFilter === 'review'
                   return displayData.map((o, idx) => {
-                    const rowStyle = idx % 2 === 0 ? styles.trEven : styles.trOdd
+                    // Only shade red if it's from deletedOrders AND not present in active orders (no duplicate)
+                    const isFromDeleted = colorableFilters && deletedIds.has(o.id) && !activeOrderNos.has(o.orderNo)
+                    const rowStyle = isFromDeleted ? { background: '#ffcccc', color: '#000000' } : (idx % 2 === 0 ? styles.trEven : styles.trOdd)
                     return (
                     <tr key={o.id} style={rowStyle}>
                       <td style={styles.td}>{idx + 1}</td>
