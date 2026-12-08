@@ -2172,7 +2172,7 @@ function Dashboard() {
                       else setActiveFilter(prev => prev.filter(x => x !== v))
                     }}
                   />
-                  {v}
+                  <span style={{whiteSpace: 'normal', wordBreak: 'break-word'}}>{v || '(Blank)'}</span>
                 </label>
               ))}
             </div>
