@@ -285,6 +285,8 @@ function Dashboard() {
   const [dailyOrderNoFilter, setDailyOrderNoFilter] = useState([])
   const [dailyClientSearch, setDailyClientSearch] = useState('')
   const [dailyOrderNoSearch, setDailyOrderNoSearch] = useState('')
+  const [dailyMainColFilter, setDailyMainColFilter] = useState([])
+  const [dailyMainColSearch, setDailyMainColSearch] = useState('')
   const [openDailyColFilter, setOpenDailyColFilter] = useState(null) // 'client' | 'orderNo' | null
   const [showPrintPreview, setShowPrintPreview] = useState(false)
   const [selectedRep, setSelectedRep] = useState(null)
@@ -2992,9 +2994,9 @@ function Dashboard() {
             <button onClick={() => { setDailyFilter('percentReceived'); setDailyFilterValue([]); setDailyPercentMax(''); setDailyPercentDateFrom('') }} style={dailyFilter === 'percentReceived' ? styles.dailyBtnActive : styles.dailyBtn}>% Received</button>
             <button onClick={() => { setDailyFilter('akhilSirAudit'); setDailyFilterValue([]) }} style={dailyFilter === 'akhilSirAudit' ? styles.dailyBtnActive : styles.dailyBtn}>Akhil Sir Audit</button>
             <button onClick={() => { setDailyFilter('advanceBill'); setDailyFilterValue([]); setDailyLopFilter([]) }} style={dailyFilter === 'advanceBill' ? styles.dailyBtnActive : styles.dailyBtn}>Advance Bill</button>
-            <button onClick={() => { setDailyFilter('photography'); setDailyFilterValue([]) }} style={dailyFilter === 'photography' ? styles.dailyBtnActive : styles.dailyBtn}>Photography</button>
-            <button onClick={() => { setDailyFilter('siteVideo'); setDailyFilterValue([]) }} style={dailyFilter === 'siteVideo' ? styles.dailyBtnActive : styles.dailyBtn}>Site Video</button>
-            <button onClick={() => { setDailyFilter('review'); setDailyFilterValue([]) }} style={dailyFilter === 'review' ? styles.dailyBtnActive : styles.dailyBtn}>Review</button>
+            <button onClick={() => { setDailyFilter('photography'); setDailyFilterValue([]); setDailyMainColFilter([]); setDailyMainColSearch('') }} style={dailyFilter === 'photography' ? styles.dailyBtnActive : styles.dailyBtn}>Photography</button>
+            <button onClick={() => { setDailyFilter('siteVideo'); setDailyFilterValue([]); setDailyMainColFilter([]); setDailyMainColSearch('') }} style={dailyFilter === 'siteVideo' ? styles.dailyBtnActive : styles.dailyBtn}>Site Video</button>
+            <button onClick={() => { setDailyFilter('review'); setDailyFilterValue([]); setDailyMainColFilter([]); setDailyMainColSearch('') }} style={dailyFilter === 'review' ? styles.dailyBtnActive : styles.dailyBtn}>Review</button>
             <button onClick={() => { setDailyFilter('paymentUpdate'); setDailyFilterValue([]); fetchAllPayments() }} style={dailyFilter === 'paymentUpdate' ? styles.dailyBtnActive : styles.dailyBtn}>Payment Update</button>
             <button onClick={() => { setDailyFilter('salesPersonWise'); setDailyFilterValue([]) }} style={dailyFilter === 'salesPersonWise' ? styles.dailyBtnActive : styles.dailyBtn}>Sales Person Wise</button>
             <span style={{ borderLeft: '2px solid #ddd', height: '22px', margin: '0 2px' }}></span>
@@ -3150,7 +3152,11 @@ function Dashboard() {
                   <th style={{...styles.th, width:'85px', minWidth:'85px'}}><DailyColFilterHeader label="Order No" fieldKey="orderNo" allData={getDailyFilteredData()} activeFilter={dailyOrderNoFilter} setActiveFilter={setDailyOrderNoFilter} searchVal={dailyOrderNoSearch} setSearchVal={setDailyOrderNoSearch} /></th>
                   <th style={{...styles.th, width:'90px', minWidth:'90px'}}>GST</th>
                   <th style={{...styles.th, width:'50px', minWidth:'50px'}}>Follow Up</th>
-                  {dailyFilter && <th style={{...styles.th, ...(dailyFilter === 'photography' || dailyFilter === 'siteVideo' || dailyFilter === 'review' ? {width:'70px', minWidth:'70px'} : {})}}>{ALL_COLUMNS.find(c => c.key === dailyFilter)?.label}</th>}
+                  {dailyFilter && <th style={{...styles.th, ...(dailyFilter === 'photography' || dailyFilter === 'siteVideo' || dailyFilter === 'review' ? {width:'70px', minWidth:'70px'} : {})}}>
+                    {(dailyFilter === 'photography' || dailyFilter === 'siteVideo' || dailyFilter === 'review')
+                      ? <DailyColFilterHeader label={ALL_COLUMNS.find(c => c.key === dailyFilter)?.label} fieldKey={dailyFilter} allData={getDailyFilteredData()} activeFilter={dailyMainColFilter} setActiveFilter={setDailyMainColFilter} searchVal={dailyMainColSearch} setSearchVal={setDailyMainColSearch} />
+                      : ALL_COLUMNS.find(c => c.key === dailyFilter)?.label}
+                  </th>}
                   {dailyFilter === 'siteVerification' && <th style={styles.th}>Site Verification Remarks</th>}
                   {dailyFilter === 'installationStatus' && <th style={styles.th}>Installation Remarks</th>}
                   {dailyFilter === 'sectionDrawing' && <th style={styles.th}>LOP</th>}
@@ -3178,6 +3184,9 @@ function Dashboard() {
                   }
                   if (dailyOrderNoFilter.length > 0) {
                     displayData = displayData.filter(o => dailyOrderNoFilter.includes(o.orderNo || ''))
+                  }
+                  if (dailyMainColFilter.length > 0 && (dailyFilter === 'photography' || dailyFilter === 'siteVideo' || dailyFilter === 'review')) {
+                    displayData = displayData.filter(o => dailyMainColFilter.includes(o[dailyFilter] || ''))
                   }
                   const deletedIds = new Set(deletedOrders.map(d => d.id))
                   const activeOrderNos = new Set(orders.map(o => o.orderNo))
