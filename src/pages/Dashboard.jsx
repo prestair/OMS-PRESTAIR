@@ -2127,6 +2127,7 @@ function Dashboard() {
               left: 0,
               zIndex: 999,
               background: '#fff',
+              color: '#1a1a2e',
               border: '1px solid #d1d5db',
               borderRadius: 6,
               boxShadow: '0 4px 16px rgba(0,0,0,0.15)',
