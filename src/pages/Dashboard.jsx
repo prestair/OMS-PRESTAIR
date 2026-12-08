@@ -3027,7 +3027,7 @@ function Dashboard() {
                 {(() => {
                   const _activeOrderNos = new Set(orders.map(o => o.orderNo))
                   const sourceData = (dailyFilter === 'siteVideo' || dailyFilter === 'review' || dailyFilter === 'photography') ? [...orders, ...deletedOrders.filter(o => !_activeOrderNos.has(o.orderNo))] : orders
-                  const values = [...new Set(sourceData.map(o => String(o[dailyFilter] || '').trim().toUpperCase()).filter(v => v && v !== '-' && v.length > 0))]
+                  const values = [...new Set(sourceData.map(o => String(o[dailyFilter] || '').trim()).filter(v => v && v !== '-' && v.length > 0))]
                   return values.sort().map(v => (
                     <button key={v} onClick={() => dailyFilterValue.includes(v) ? setDailyFilterValue(dailyFilterValue.filter(x => x !== v)) : setDailyFilterValue([...dailyFilterValue, v])} style={dailyFilterValue.includes(v) ? styles.dailyValActive : styles.dailyVal}>{v}</button>
                   ))
