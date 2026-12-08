@@ -2114,7 +2114,7 @@ function Dashboard() {
   const DailyColFilterHeader = ({ label, fieldKey, allData, activeFilter, setActiveFilter, searchVal, setSearchVal }) => {
     const isActive = activeFilter.length > 0
     const isOpen = openDailyColFilter === fieldKey
-    const fieldAccessor = fieldKey === 'client' ? (o => o.client || '') : (o => o.orderNo || '')
+    const fieldAccessor = (o => String(o[fieldKey] || ''))
     const uniqueValues = [...new Set(allData.map(fieldAccessor))].filter(v => v !== '').sort()
     const filtered = uniqueValues.filter(v => v.toLowerCase().includes(searchVal.toLowerCase()))
 
