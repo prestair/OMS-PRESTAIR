@@ -1351,7 +1351,7 @@ function Dashboard() {
     let base = orders
     if (dailyFilter === 'siteVideo' || dailyFilter === 'review' || dailyFilter === 'photography') {
       const activeOrderNos = new Set(orders.map(o => o.orderNo))
-      const completedOnly = deletedOrders.filter(o => !activeOrderNos.has(o.orderNo))
+      const completedOnly = deletedOrders.filter(o => o._isDeleted && !activeOrderNos.has(o.orderNo))
       base = [...orders, ...completedOnly]
     }
     return base
@@ -1359,16 +1359,10 @@ function Dashboard() {
 
   const getDailyFilteredData = () => {
     if (dailyFilter === 'salesPersonWise') return []
-    // For review/photography/siteVideo, include both active and completed orders.
-    // Orders should only ever exist in ONE table at a time (delete removes from orders,
-    // restore removes from deleted_orders). The dedup below is a safety net for any
-    // legacy data inconsistency — completed copy wins because it holds the latest state.
     let filtered = orders
     if (dailyFilter === 'siteVideo' || dailyFilter === 'review' || dailyFilter === 'photography') {
-      // Include completed orders too — photography/siteVideo/review may be updated after order completion.
-      // But exclude any completed order whose orderNo already exists in active (avoid duplicates).
       const activeOrderNos = new Set(orders.map(o => o.orderNo))
-      const completedOnly = deletedOrders.filter(o => !activeOrderNos.has(o.orderNo))
+      const completedOnly = deletedOrders.filter(o => o._isDeleted && !activeOrderNos.has(o.orderNo))
       filtered = [...orders, ...completedOnly]
     }
     if (dailyFilter === 'percentReceived') {
@@ -3201,12 +3195,9 @@ function Dashboard() {
                   if (dailyMainColFilter.length > 0 && (dailyFilter === 'photography' || dailyFilter === 'siteVideo' || dailyFilter === 'review')) {
                     displayData = displayData.filter(o => dailyMainColFilter.includes(o[dailyFilter] || ''))
                   }
-                  const deletedIds = new Set(deletedOrders.map(d => d.id))
-                  const activeOrderNos = new Set(orders.map(o => o.orderNo))
                   const colorableFilters = dailyFilter === 'photography' || dailyFilter === 'siteVideo' || dailyFilter === 'review'
                   return displayData.map((o, idx) => {
-                    // Only shade red if it's from deletedOrders AND not present in active orders (no duplicate)
-                    const isFromDeleted = colorableFilters && deletedIds.has(o.id) && !activeOrderNos.has(o.orderNo)
+                    const isFromDeleted = colorableFilters && o._isDeleted === true
                     const rowStyle = isFromDeleted ? { background: '#ffcccc', color: '#000000' } : (idx % 2 === 0 ? styles.trEven : styles.trOdd)
                     return (
                     <tr key={o.id} style={rowStyle}>
