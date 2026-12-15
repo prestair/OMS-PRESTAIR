@@ -499,6 +499,8 @@ function Dashboard() {
 
   useEffect(() => {
     fetchOrders(); fetchDeletedOrders(); fetchPaperRequests(); fetchSalesReps(); fetchFollowUpAgents()
+    // If Payment Update was the last active filter, fetch payments on load too
+    if (sessionStorage.getItem('oms_dailyFilter') === 'paymentUpdate') fetchAllPayments()
     // Seed the orders signal so the first 2-min tick doesn't trigger a redundant full refetch
     axios.get('/api/orders/signal').then(sig => { lastOrdersSignal.current = `${sig.data.count}_${sig.data.maxId}_${sig.data.sumId}` }).catch(() => {})
   }, [])
