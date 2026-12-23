@@ -4,9 +4,10 @@ import { useAuth } from '../context/AuthContext'
 import axios from 'axios'
 
 function Login() {
-  const [username, setUsername] = useState('')
-  const [password, setPassword] = useState('')
+  const [username, setUsername] = useState(() => localStorage.getItem('oms_saved_username') || '')
+  const [password, setPassword] = useState(() => localStorage.getItem('oms_saved_password') || '')
   const [showPassword, setShowPassword] = useState(false)
+  const [rememberMe, setRememberMe] = useState(() => !!localStorage.getItem('oms_saved_username'))
   const [error, setError] = useState('')
   const [locationBlocked, setLocationBlocked] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -75,6 +76,13 @@ function Login() {
         return
       }
       const loggedInUser = result
+      if (rememberMe) {
+        localStorage.setItem('oms_saved_username', username)
+        localStorage.setItem('oms_saved_password', password)
+      } else {
+        localStorage.removeItem('oms_saved_username')
+        localStorage.removeItem('oms_saved_password')
+      }
       if (gps) axios.post('/api/auth/log-location', { lat: gps.lat, lon: gps.lon, accuracy: gps.accuracy, logId: loggedInUser?.locationLogId }).catch(() => {})
       navigate('/dashboard')
     } catch (err) {
@@ -241,6 +249,13 @@ function Login() {
                 </div>
               )
             })()}
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '-4px' }}>
+              <input type="checkbox" id="rememberMe" checked={rememberMe} onChange={e => setRememberMe(e.target.checked)} style={{ width: '16px', height: '16px', cursor: 'pointer', accentColor: '#1a1a2e' }} />
+              <label htmlFor="rememberMe" style={{ fontSize: '12px', color: '#555', cursor: 'pointer', userSelect: 'none' }}>
+                Remember me <span style={{ fontSize: '11px', color: '#999' }}>— Save this login on this device</span>
+              </label>
+            </div>
 
             <button type="submit" style={{ ...styles.button, opacity: (locked || otpMode) ? 0.4 : 1, background: locked ? '#c0392b' : (otpMode ? '#1a73e8' : '#1a1a2e') }} disabled={loading || locationBlocked || locked || otpMode}>
               {loading ? 'Logging in in few seconds ........ Please Wait .......' : locked ? '🔒 LOGIN DISABLED' : 'Sign In'}
