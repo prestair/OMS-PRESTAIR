@@ -57,6 +57,10 @@ const ALL_COLUMNS = [
   { key: 'advanceBill', label: 'Advance Bill' },
   { key: 'advanceBillRemarks', label: 'Advance Bill Remarks' },
   { key: 'orRecvd', label: 'OR Recvd' },
+  { key: 'billing', label: 'Billing' },
+  { key: 'siteVerificationRemarks', label: 'Site Verification Remarks' },
+  { key: 'paymentProofUrl', label: 'Payment Proof' },
+  { key: 'auditProofUrl', label: 'Audit Proof' },
 ]
 
 const DEFAULT_VISIBLE = ['date', 'client', 'orderNo', 'poNo', 'status', 'customerName', 'salesRep', 'totalAmount', 'receivedAmount', 'balance', 'followUpType', 'percentReceived']
